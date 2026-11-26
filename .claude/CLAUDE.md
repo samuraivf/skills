@@ -1,0 +1,33 @@
+# Skills
+
+Reusable Agent Skills, loaded as one Claude Code plugin. Layout, setup and commands are in
+`README.md`.
+
+## What goes into a skill
+
+A rule earns its place only when all of these hold:
+
+- The model gets it wrong without the rule. Prove it with a failing eval case before writing the
+  rule.
+- It applies to ongoing work. Leave out anything done once per repository, such as the first wiring
+  of a client, middleware, logger adapter or config.
+- No formatter, type check, linter or other automated check already rejects the mistake.
+- No other file of the same skill states it already.
+
+Keep the rules the model gets wrong repeatedly and nothing else catches.
+
+## Adding or changing a skill
+
+1. Write an eval case under `evals/<skill>-<case>/` that fails without the skill. See
+   "Testing" in `README.md`.
+2. Write `skills/<skill>/SKILL.md`. `name` matches the directory. `description` starts with what the
+   skill does, then "Use when..." with the triggers.
+3. Keep `SKILL.md` to the steps and rules needed on every use. Move detail needed only in some
+   cases to `references/<topic>.md` and say in `SKILL.md` when to read it.
+4. State each rule once, as the positive target, with a short reason when the reason changes how the
+   model applies it. Give an example when a rule can be read two ways.
+5. Add the skill to the list in `README.md`.
+6. Run `make format validate`, then `make eval CASE='<skill>-*'`, and keep the change only when the
+   skill improves the score against the baseline.
+
+Write skill text by the rules of the `writing` skill. No em or en dashes.
