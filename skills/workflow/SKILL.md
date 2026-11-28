@@ -28,6 +28,11 @@ description: Carry a feature, fix or refactor from request to verified, independ
 
 - Find the command that proves the change before editing: a test, a build, a request. For a bug,
   write the failing test that reproduces it first.
+- When a bug involves an operation in flight (overlapping saves, cancel or reopen during a
+  request, retries, timeouts), list its cases before fixing: each user action possible during the
+  operation, against each outcome (success, failure, lost response) and each order (before or
+  after the response). Write a test per case and fix them together, because a fix for one case
+  changes the others. Give the case list to the reviewer with the fix.
 - Change in small slices. Run the formatter, linter and the affected tests after each slice.
 - Create only files and folders the change needs. Remove temporary files before handing off.
 
@@ -43,6 +48,12 @@ so it stays fixed while others look at it. For a change larger than a few lines,
 users can see, start the `skills:qa` agent after it. Give each the requirements, the commit or diff and the
 check commands, not your reasoning, so they judge the result instead of your intent. Fix confirmed
 findings, run the checks again and send the changed part back for review.
+
+- Before starting QA, confirm the running application serves the current code, for example by
+  finding a changed string in the served bundle. A container can keep running an old image after
+  a rebuild.
+- Tests that QA adds are code: send them to the reviewer in the same round as the fixes for the
+  defects they found.
 
 A missing tool or service (no Docker, no agent) leaves that evidence missing; report the gap
 instead of replacing it with self-review or mocks.
