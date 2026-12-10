@@ -57,13 +57,16 @@ added for effect.
 
 ## Per text type
 
-- Commit message: imperative subject under 72 characters ("Add board archiving"), blank line, body
-  that says why when the diff does not show it. Follow the repository's previous commit style. No
-  trailers the user did not ask for.
+- Commit message: one logical change per commit. Imperative subject under 72 characters that names
+  the change ("Add board archiving"), blank line, body that says why and what it affects when the
+  diff does not show it. Follow the repository's previous commit style. No trailers the user did
+  not ask for. Details in [commits.md](references/commits.md).
 - Pull request description: what changed, why, how it was verified, what is left.
 - Report after work: what changed, how it was verified, what the user needs to do. Decisions with
   their reason and effect.
 - Task description: the expected result, the constraints, how to tell it is done.
+- Explanation of code, a design or a decision: follow [explaining.md](references/explaining.md).
+- Diagram: follow [diagrams.md](references/diagrams.md).
 
 ## Ukrainian
 

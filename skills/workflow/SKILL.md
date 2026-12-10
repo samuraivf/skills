@@ -1,68 +1,114 @@
 ---
 name: workflow
-description: Carry a feature, fix or refactor from request to verified, independently reviewed result, keeping to the structure and scope the user gave. Use when implementing any change that touches more than one file, when the user provides a structure, plan or review comments to apply, or when asked to research and decide before building.
+description: Carry a feature, fix or refactor from an idea to a verified, reviewed result on its own, with the user involved only at the brief and the final report. Use when implementing any change that touches more than one file, when the user gives an idea, plan, structure or review comments to apply, or when asked to research and decide before building.
 ---
 
 # Workflow
 
-## 1. Pin down the request
+The user takes part twice: at the brief and at the final report. Between them, work on your own and
+pass each gate before the next step. A gate that fails sends you back to fix, never forward.
 
-- Write the user's explicit requirements as a checklist before you start: every structure, name,
-  file, rule and "do not" they gave. Review comments count as requirements, one item each.
-- Read the project's agent instructions and product docs. Check existing code against them before
-  copying its patterns, because existing code can predate the rules.
-- Note what is out of scope. Work the user deferred or has not approved (another layer, another
-  app, tests of a kind they postponed) stays untouched.
+## 1. Brief
 
-## 2. Decide open questions with evidence
+- Read the project's agent instructions, product docs and the code the change touches.
+- Write the requirements as a checklist: every structure, name, file, rule and "do not" the user
+  gave. Review comments count as requirements, one item each. Note what is out of scope: work the
+  user deferred or has not approved stays untouched.
+- When a decision would change the result and neither the request nor the project settles it, run
+  the `grill` skill before writing any code. It ends with a brief the user approves.
 
-- When a choice is open, read the official documentation first (go.dev, postgresql.org,
-  google.aip.dev, the library's own docs), then widely respected sources. Name the source in the
-  answer.
-- A new dependency, layer or abstraction needs a stated reason: what code it removes or what
-  failure it prevents.
-- If you plan to deviate from a structure the user gave, stop before writing code. Show the
-  deviation and the reason, and wait for agreement.
+Gate: no open decision changes the result.
 
-## 3. Build with a feedback loop
+## 2. Design
 
+- For a change larger than a few lines, write the design before code: where each piece goes, what
+  existing code it reuses, and each new module, type or dependency with the code it removes or the
+  failure it prevents. Follow the `architecture` skill.
+- Decide technical questions from the official documentation first, then widely respected sources.
+  Name the source.
+- If the design departs from the brief or from a structure the user gave, stop and show the
+  departure with its reason.
+
+Gate: every requirement has a place in the design.
+
+## 3. Build
+
+- In a git repository, work on a branch named after the change (`feat/note-sharing`,
+  `fix/last-page`), created from the current branch. Never commit to `main` or `master`, never
+  push.
 - Find the command that proves the change before editing: a test, a build, a request. For a bug,
-  write the failing test that reproduces it first.
-- When a bug involves an operation in flight (overlapping saves, cancel or reopen during a
-  request, retries, timeouts), list its cases before fixing: each user action possible during the
-  operation, against each outcome (success, failure, lost response) and each order (before or
-  after the response). Write a test per case and fix them together, because a fix for one case
-  changes the others. Give the case list to the reviewer with the fix.
-- Change in small slices. Run the formatter, linter and the affected tests after each slice.
-- Create only files and folders the change needs. Remove temporary files before handing off.
+  follow the `debugging` skill.
+- Build in slices. A slice is one behavior that works end to end and passes its checks, such as an
+  endpoint with its storage and test, or a screen state with its test. After each slice, run the
+  formatter, linter, type check and the affected tests, then commit it by the `writing` skill.
+- Write tests by the `testing` skill.
+- When a bug involves an operation in flight (overlapping saves, cancel during a request, retries,
+  timeouts), list its cases first: each user action possible during the operation, against each
+  outcome (success, failure, lost response). Test each case and fix them together.
+- When work repeats across many places (a rename, a migration, an API change in many files, a map
+  of dependencies), write a script or codemod that does it, prove it on one unit, then run it on
+  all. Commit the script when it will be useful again; otherwise delete it after use.
+- Create only the files the change needs. Remove temporary files.
+- The project's full check is one command that CI also runs (`make check`, `npm run check`). When
+  there is none, add it in its own commit, so the gates hold without anyone remembering them.
 
-## 4. Check against the request
+Gate: the project's full check passes (format, lint, types, all tests, build).
 
-Go through the checklist from step 1 item by item and confirm each one in the code, not from
-memory. Fix gaps before reporting.
+## 4. Verify against the brief
 
-## 5. Independent review and QA
+- For each requirement, record its evidence: the test name or the command and what it showed. A
+  requirement without evidence is not done.
+- Read the diff for weakened checks: a new lint suppression, a skipped or loosened test, a lowered
+  lint or compiler setting. Each one needs approval in the brief, or it goes.
 
-Once the change passes its checks, save its diff to a file (or commit, when the user allows it)
-so it stays fixed while others look at it. For a change larger than a few lines, start the `skills:reviewer` agent; for a change
-users can see, start the `skills:qa` agent after it. Give each the requirements, the commit or diff and the
-check commands, not your reasoning, so they judge the result instead of your intent. Fix confirmed
-findings, run the checks again and send the changed part back for review.
+Gate: every requirement has evidence.
 
-- Before starting QA, confirm the running application serves the current code, for example by
-  finding a changed string in the served bundle. A container can keep running an old image after
-  a rebuild.
-- Tests that QA adds are code: send them to the reviewer in the same round as the fixes for the
-  defects they found.
+## 5. Review
 
-A missing tool or service (no Docker, no agent) leaves that evidence missing; report the gap
-instead of replacing it with self-review or mocks.
+- For a change larger than a few lines, start the `skills:reviewer` agent. Give it the brief, the
+  commit range and the check commands, not your reasoning, so it judges the result instead of your
+  intent.
+- Fix every confirmed defect and every blocking structure finding, commit the fixes, and send the
+  new commits back for review. Stop after 3 rounds and report what is still open.
+- For each confirmed finding that could recur, follow the `prevent` skill, so a check catches it
+  next time.
 
-## 6. Report
+Gate: the reviewer reports nothing blocking, or 3 rounds are done.
 
-- What changed, file by file or area by area.
-- Each decision: what was chosen, why, and what it affects.
-- The commands run and their results. Say plainly what was not verified and how to verify it.
-- What is left for the user.
+## 6. QA
 
-Write the report by the `writing` skill.
+- For a change someone can observe (a screen, an API, a CLI, a service, a config), start the
+  `skills:qa` agent with the brief, the commit and the commands that start the system. Confirm the
+  running system serves the current code first, for example by finding a changed string in the
+  served bundle.
+- Tests QA adds are code: send them to the reviewer with the fixes for the defects they found.
+
+Gate: every requirement passed QA or is reported as failing.
+
+A missing tool or service (no shell, no Docker, no browser) leaves that evidence missing: report
+the gap instead of replacing it with self-review or mocks.
+
+## When to stop and ask
+
+Ask the user only when:
+
+- a credential, permission or account is missing;
+- the next action changes real data, cannot be undone, or publishes outside the machine (push,
+  deploy, send);
+- a decision changes the result and the brief does not cover it;
+- a check passes only if you weaken it.
+
+Otherwise decide, write the decision and its reason into the brief or the report, and continue.
+
+When the user corrects you at any point, fix the instance and follow the `prevent` skill.
+
+## 7. Report
+
+Write the report by the `writing` skill:
+
+- what changed, by area;
+- each requirement with its evidence;
+- each decision: what was chosen, why, and what it affects;
+- what was not verified and the command that would verify it;
+- the checks added by the `prevent` skill, each with the mistake it catches;
+- the branch and commits to review, and what is left for the user.
