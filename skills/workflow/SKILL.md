@@ -41,6 +41,9 @@ Gate: every requirement has a place in the design.
 - Build in slices. A slice is one behavior that works end to end and passes its checks, such as an
   endpoint with its storage and test, or a screen state with its test. After each slice, run the
   formatter, linter, type check and the affected tests, then commit it by the `writing` skill.
+- A later fix to a committed slice (from review, QA or your own check) goes in as
+  `git commit --fixup=<slice commit>`, so each review round sees only the fix. The history keeps
+  one commit per slice: never a commit that only repairs an earlier one.
 - Write tests by the `testing` skill.
 - When a bug involves an operation in flight (overlapping saves, cancel during a request, retries,
   timeouts), list its cases first: each user action possible during the operation, against each
@@ -68,8 +71,8 @@ Gate: every requirement has evidence.
 - For a change larger than a few lines, start the `skills:reviewer` agent. Give it the brief, the
   commit range and the check commands, not your reasoning, so it judges the result instead of your
   intent.
-- Fix every confirmed defect and every blocking structure finding, commit the fixes, and send the
-  new commits back for review. Stop after 3 rounds and report what is still open.
+- Fix every confirmed defect and every blocking structure finding as fixup commits, and send the
+  fixup commits back for review. Stop after 3 rounds and report what is still open.
 - For each confirmed finding that could recur, follow the `prevent` skill, so a check catches it
   next time.
 
@@ -81,7 +84,8 @@ Gate: the reviewer reports nothing blocking, or 3 rounds are done.
   `skills:qa` agent with the brief, the commit and the commands that start the system. Confirm the
   running system serves the current code first, for example by finding a changed string in the
   served bundle.
-- Tests QA adds are code: send them to the reviewer with the fixes for the defects they found.
+- Tests QA adds are code: commit them as fixups of the slice they test, and send them to the
+  reviewer with the fixup commits for the defects they found.
 
 Gate: every requirement passed QA or is reported as failing.
 
@@ -103,6 +107,9 @@ Otherwise decide, write the decision and its reason into the brief or the report
 When the user corrects you at any point, fix the instance and follow the `prevent` skill.
 
 ## 7. Report
+
+Before the report, fold the fixups into their slices with `git rebase --autosquash <base>`, where
+`<base>` is the commit the branch started from. Run the project's full check again on the result.
 
 Write the report by the `writing` skill:
 
