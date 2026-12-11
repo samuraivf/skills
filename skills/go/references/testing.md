@@ -1,5 +1,7 @@
 # Testing
 
+Follow the `testing` skill for what makes a test evidence. Go specifics:
+
 ## Choose the test
 
 - Integration test by default. Start the real application from its entry point (the same Fx options

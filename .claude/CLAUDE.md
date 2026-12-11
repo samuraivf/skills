@@ -18,8 +18,9 @@ Keep the rules the model gets wrong repeatedly and nothing else catches.
 
 ## Adding or changing a skill
 
-1. Write an eval case under `evals/<skill>-<case>/` that fails without the skill. See
-   "Testing" in `README.md`.
+1. Write an eval case under `evals/<skill>-<case>/` that fails without the skill, or under
+   `evals-shell/` when the agent must run commands. Seed the workspace with `fixture.sh` when the
+   case needs existing code. See "Testing" in `README.md`.
 2. Write `skills/<skill>/SKILL.md`. `name` matches the directory. `description` starts with what the
    skill does, then "Use when..." with the triggers.
 3. Keep `SKILL.md` to the steps and rules needed on every use. Move detail needed only in some
@@ -27,7 +28,19 @@ Keep the rules the model gets wrong repeatedly and nothing else catches.
 4. State each rule once, as the positive target, with a short reason when the reason changes how the
    model applies it. Give an example when a rule can be read two ways.
 5. Add the skill to the list in `README.md`.
-6. Run `make format validate`, then `make eval CASE='<skill>-*'`, and keep the change only when the
-   skill improves the score against the baseline.
+6. Run `make format validate`. While iterating, run `make eval-quick CASE='<skill>-*'` (add
+   `DIR=evals-shell` for shell cases): one run with the plugin, traces kept, about 2 minutes. Read
+   the trace when a grader fails, because the grader is wrong as often as the skill. Run the full
+   `make eval` or `make eval-shell` once at the end, and keep the change only when the skill improves
+   the score against the baseline.
+
+Grader rules learned the hard way:
+
+- A regex on `target: trace` also matches the text of the loaded skill. Match only what the agent
+  wrote (`"new_string"` or `"content"` in an Edit or Write), or a file.
+- Write `llm` grader criteria that the final message can show on its own. A criterion such as
+  "claims a run the trace does not show" failed honest runs.
+- Bash in an eval is read-only, so builds and tests cannot run. Grade the order of actions with
+  `tool_order` instead of test output.
 
 Write skill text by the rules of the `writing` skill. No em or en dashes.
